@@ -2,13 +2,15 @@ package oppslag.integrasjoner.saf
 
 import java.time.ZoneId
 import java.time.ZoneOffset
-import oppslag.LOGGER
+import org.slf4j.LoggerFactory
+
+private val logger = LoggerFactory.getLogger("SafJournalposterFunctions")
 
 internal fun SafJournalpostV2.toJournalpost(): Journalpost {
     val sorteringsdato = datoSortering.atZone(ZoneId.of("Europe/Oslo")).withZoneSameInstant(ZoneOffset.UTC)
     val dokumenter = dokumenter.orEmpty().filterNotNull().mapNotNull { it.toDokumentHeader() }
     val hoveddokument = dokumenter.firstOrNull() ?: run {
-        LOGGER.warn("Mottok journalpost uten dokumenter med arkivert eller sladdet variant")
+        logger.warn("Mottok journalpost uten dokumenter med arkivert eller sladdet variant")
         DokumentHeader.blank()
     }
     return Journalpost(
@@ -35,7 +37,7 @@ private fun SafDokumentInfoV2.toDokumentHeader(): DokumentHeader? {
     val variant = varianter.firstOrNull { it.variantformat == SafVariantformat.SLADDET }
         ?: varianter.firstOrNull { it.variantformat == SafVariantformat.ARKIV }
     if (variant == null) {
-        LOGGER.warn("Mottok dokument uten arkivert eller sladdet variant")
+        logger.warn("Mottok dokument uten arkivert eller sladdet variant")
         return null
     }
     return DokumentHeader(

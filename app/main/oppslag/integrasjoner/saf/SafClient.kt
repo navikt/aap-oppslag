@@ -12,6 +12,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.InputStream
@@ -59,6 +60,20 @@ class SafClient(private val safConfig: SafConfig) {
         return journalposter?: emptyList()
     }
 
+    suspend fun hentJournalposter(personident: String, oidcToken: OidcToken, callId: String): List<Journalpost> {
+        val response = graphqlRequest(oidcToken, SafRequest.hentJournalposter(personident), callId)
+        if (!response.status.isSuccess()) {
+            throw SafException("Feil fra SAF: ${response.status}")
+        }
+        val res = response.body<SafJournalposterRespons>()
+        if (!res.errors.isNullOrEmpty()) {
+            throw SafException("Feil mot SAF: ${res.errors}")
+        }
+        val oversikt = res.data?.dokumentoversiktSelvbetjening
+            ?: throw SafException("Ingen dokumentoversikt i resultatet fra SAF")
+        return oversikt.journalposter.map { it.toJournalpost() }
+    }
+
     suspend fun hentDokument(oidcToken: OidcToken, journalpostId: String, dokumentId: String, callId: String): InputStream {
         val response = restQuery(oidcToken, journalpostId, dokumentId, callId)
 
@@ -70,21 +85,21 @@ class SafClient(private val safConfig: SafConfig) {
     }
 
     private suspend fun graphqlQuery(oidcToken: OidcToken, query: SafRequest, callId: String): SafRespons {
-        val token = TokenXTokenProvider.oboToken(safConfig.audience, oidcToken)
-        val request = httpClient.post("${safConfig.baseUrl}/graphql") {
-            accept(ContentType.Application.Json)
-            header("Nav-Callid", callId)
-            bearerAuth(token)
-            contentType(ContentType.Application.Json)
-            setBody(query)
-        }
-
-        val respons = request.body<SafRespons>()
+        val respons = graphqlRequest(oidcToken, query, callId).body<SafRespons>()
         if (respons.errors != null) {
             throw SafException("Feil mot SAF: ${respons.errors}")
         }
         return respons
     }
+
+    private suspend fun graphqlRequest(oidcToken: OidcToken, query: SafRequest, callId: String) =
+        httpClient.post("${safConfig.baseUrl}/graphql") {
+            accept(ContentType.Application.Json)
+            header("Nav-Callid", callId)
+            bearerAuth(TokenXTokenProvider.oboToken(safConfig.audience, oidcToken))
+            contentType(ContentType.Application.Json)
+            setBody(query)
+        }
 
     private suspend fun restQuery(
         oidcToken: OidcToken,

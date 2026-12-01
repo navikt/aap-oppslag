@@ -10,6 +10,11 @@ import oppslag.integrasjoner.saf.SafClient
 import java.util.*
 
 fun Route.safRoute(saf: SafClient) {
+    get("/v2/dokumenter") {
+        val callId = UUID.randomUUID().toString()
+        call.respond(saf.hentJournalposter(call.personident(), call.authToken(), callId))
+    }
+
     route("/dokumenter") {
         get {
             val personIdent = call.personident()

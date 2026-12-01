@@ -68,6 +68,8 @@ fun Application.SafFake() {
                     }
                 """.trimIndent(),
                     contentType = ContentType.Application.Json)
+            } else if ("datoSortering" in body) {
+                call.respondText(SAF_JOURNALPOSTER, ContentType.Application.Json)
             } else if ("dokumentoversiktSelvbetjening" in body) {
                 call.respondText("""
                     {

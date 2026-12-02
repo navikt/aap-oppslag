@@ -96,16 +96,20 @@ class SafJournalposterFunctionsTest {
     }
 
     @Test
-    fun `Ignorerer null og originalvarianter men filtrerer ikke bort andre filtyper`() {
+    fun `Ignorerer null, originalvarianter og valgte varianter som ikke er PDF`() {
         val resultat = journalpost().copy(
             dokumenter = listOf(
                 null,
                 dokument().copy(dokumentvarianter = listOf(null, variant(SafVariantformat.ORIGINAL))),
-                dokument().copy(dokumentvarianter = listOf(null, variant().copy(filtype = "JPEG")))
+                dokument().copy(dokumentvarianter = listOf(null, variant().copy(filtype = "JPEG"))),
+                dokument().copy(
+                    dokumentvarianter = listOf(null, variant(SafVariantformat.SLADDET).copy(filtype = "JPEG"), variant())
+                ),
+                dokument().copy(dokumentInfoId = "pdf", dokumentvarianter = listOf(null, variant()))
             )
         ).toJournalpost()
 
-        assertEquals("JPEG", resultat.dokument.filtype)
+        assertEquals("pdf", resultat.dokument.dokumentInfoId)
         assertTrue(resultat.vedlegg.isEmpty())
     }
 

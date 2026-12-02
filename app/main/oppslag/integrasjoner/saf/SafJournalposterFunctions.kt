@@ -10,7 +10,7 @@ internal fun SafJournalpostV2.toJournalpost(): Journalpost {
     val sorteringsdato = datoSortering.atZone(ZoneId.of("Europe/Oslo")).withZoneSameInstant(ZoneOffset.UTC)
     val dokumenter = dokumenter.orEmpty().filterNotNull().mapNotNull { it.toDokumentHeader() }
     val hoveddokument = dokumenter.firstOrNull() ?: run {
-        logger.warn("Mottok journalpost uten dokumenter med arkivert eller sladdet variant")
+        logger.warn("Mottok journalpost uten dokumenter som kan vises")
         DokumentHeader.blank()
     }
     return Journalpost(
@@ -38,6 +38,10 @@ private fun SafDokumentInfoV2.toDokumentHeader(): DokumentHeader? {
         ?: varianter.firstOrNull { it.variantformat == SafVariantformat.ARKIV }
     if (variant == null) {
         logger.warn("Mottok dokument uten arkivert eller sladdet variant")
+        return null
+    }
+    if (variant.filtype != "PDF") {
+        logger.warn("Mottok dokument med filtype som ikke støttes: {}", variant.filtype)
         return null
     }
     return DokumentHeader(

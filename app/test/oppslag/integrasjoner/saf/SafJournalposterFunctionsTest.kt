@@ -48,10 +48,10 @@ class SafJournalposterFunctionsTest {
     }
 
     @Test
-    fun `Velger sladdet variant foran arkiv og beholder vedlegg uten tilgang`() {
+    fun `Beholder vedlegg uten tilgang`() {
         val resultat = journalpost().copy(
             dokumenter = listOf(
-                dokument().copy(dokumentvarianter = listOf(variant(), variant(SafVariantformat.SLADDET))),
+                dokument(),
                 dokument().copy(
                     dokumentInfoId = "vedlegg",
                     dokumentvarianter = listOf(variant().copy(brukerHarTilgang = false, code = listOf("ANNEN_PART")))
@@ -59,7 +59,6 @@ class SafJournalposterFunctionsTest {
             )
         ).toJournalpost()
 
-        assertTrue(resultat.dokument.sladdetVisning)
         assertEquals(1, resultat.vedlegg.size)
         assertEquals("vedlegg", resultat.vedlegg.single().dokumentInfoId)
         assertFalse(resultat.vedlegg.single().brukerHarTilgang)
@@ -96,15 +95,12 @@ class SafJournalposterFunctionsTest {
     }
 
     @Test
-    fun `Ignorerer null, originalvarianter og valgte varianter som ikke er PDF`() {
+    fun `Ignorerer null, originalvarianter og andre filtyper enn PDF`() {
         val resultat = journalpost().copy(
             dokumenter = listOf(
                 null,
                 dokument().copy(dokumentvarianter = listOf(null, variant(SafVariantformat.ORIGINAL))),
                 dokument().copy(dokumentvarianter = listOf(null, variant().copy(filtype = "JPEG"))),
-                dokument().copy(
-                    dokumentvarianter = listOf(null, variant(SafVariantformat.SLADDET).copy(filtype = "JPEG"), variant())
-                ),
                 dokument().copy(dokumentInfoId = "pdf", dokumentvarianter = listOf(null, variant()))
             )
         ).toJournalpost()

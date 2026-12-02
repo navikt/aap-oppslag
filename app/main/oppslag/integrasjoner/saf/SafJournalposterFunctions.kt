@@ -33,11 +33,9 @@ internal fun SafJournalpostV2.toJournalpost(): Journalpost {
 }
 
 private fun SafDokumentInfoV2.toDokumentHeader(): DokumentHeader? {
-    val varianter = dokumentvarianter.filterNotNull()
-    val variant = varianter.firstOrNull { it.variantformat == SafVariantformat.SLADDET }
-        ?: varianter.firstOrNull { it.variantformat == SafVariantformat.ARKIV }
+    val variant = dokumentvarianter.filterNotNull().firstOrNull { it.variantformat == SafVariantformat.ARKIV }
     if (variant == null) {
-        logger.warn("Mottok dokument uten arkivert eller sladdet variant")
+        logger.warn("Mottok dokument uten arkivert variant")
         return null
     }
     if (variant.filtype != "PDF") {
@@ -50,7 +48,7 @@ private fun SafDokumentInfoV2.toDokumentHeader(): DokumentHeader? {
         filtype = variant.filtype,
         filstorrelse = variant.filstorrelse,
         brukerHarTilgang = variant.brukerHarTilgang,
-        sladdetVisning = variant.variantformat == SafVariantformat.SLADDET,
+        sladdetVisning = false,
         tilgangssperre = if (variant.brukerHarTilgang) null else {
             variant.code.filterNotNull().minOfOrNull { Tilgangssperre.parse(it) }
         }

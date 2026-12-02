@@ -37,13 +37,6 @@ internal val SAF_JOURNALPOSTER = """
                       "code": ["ANNEN_PART"],
                       "filtype": "PDF",
                       "filstorrelse": 2345
-                    },
-                    {
-                      "variantformat": "SLADDET",
-                      "brukerHarTilgang": true,
-                      "code": [],
-                      "filtype": "PDF",
-                      "filstorrelse": 1000
                     }
                   ]
                 }

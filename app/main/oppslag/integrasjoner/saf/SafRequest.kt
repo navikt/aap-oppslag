@@ -15,11 +15,47 @@ internal data class SafRequest(val query: String, val variables: Variables) {
             query = journalpost.asQuery(),
             variables = Variables(journalpostId = journalpostId)
         )
+
+        fun hentJournalposter(personIdent: String) = SafRequest(
+            query = journalposter.asQuery(),
+            variables = Variables(ident = personIdent)
+        )
     }
 }
 
 private const val ident = "\$ident"
 private const val journalpostId = "\$journalpostId"
+
+private val journalposter = """
+    query($ident: String!) {
+        dokumentoversiktSelvbetjening(ident: $ident, tema: [AAP]) {
+            journalposter {
+                tittel
+                journalpostId
+                journalposttype
+                tema
+                avsender {
+                    navn
+                }
+                mottaker {
+                    navn
+                }
+                datoSortering
+                dokumenter {
+                    tittel
+                    dokumentInfoId
+                    dokumentvarianter {
+                        variantformat
+                        brukerHarTilgang
+                        code
+                        filtype
+                        filstorrelse
+                    }
+                }
+            }
+        }
+    }
+""".trimIndent()
 
 private val dokumenter = """
     query($ident: String!) {
@@ -71,4 +107,3 @@ private val journalpost = """
         } 
     }
 """.trimIndent()
-

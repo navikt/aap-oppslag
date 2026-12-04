@@ -13,6 +13,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import java.io.InputStream
@@ -66,6 +67,21 @@ class SafClient(
         return journalposter?: emptyList()
     }
 
+    suspend fun hentJournalposter(personident: String, oidcToken: OidcToken, callId: String): List<Journalpost> {
+        val oboToken = TokenXTokenProvider.oboToken(safConfig.audience, oidcToken)
+        val response = graphqlRequest(oboToken, SafRequest.hentJournalposter(personident), callId)
+        if (!response.status.isSuccess()) {
+            throw SafException("Feil fra SAF: ${response.status}")
+        }
+        val res = response.body<SafJournalposterRespons>()
+        if (!res.errors.isNullOrEmpty()) {
+            throw SafException("Feil mot SAF: ${res.errors}")
+        }
+        val oversikt = res.data?.dokumentoversiktSelvbetjening
+            ?: throw SafException("Ingen dokumentoversikt i resultatet fra SAF")
+        return oversikt.journalposter.map { it.toJournalpost() }
+    }
+
     suspend fun hentDokument(
         oidcToken: OidcToken,
         journalpostId: String,
@@ -85,20 +101,21 @@ class SafClient(
     }
 
     private suspend fun graphqlQuery(oboToken: String, query: SafRequest, callId: String): SafRespons {
-        val request = httpClient.post("${safConfig.baseUrl}/graphql") {
+        val respons = graphqlRequest(oboToken, query, callId).body<SafRespons>()
+        if (respons.errors != null) {
+            throw SafException("Feil mot SAF: ${respons.errors}")
+        }
+        return respons
+    }
+
+    private suspend fun graphqlRequest(oboToken: String, query: SafRequest, callId: String) =
+        httpClient.post("${safConfig.baseUrl}/graphql") {
             accept(ContentType.Application.Json)
             header("Nav-Callid", callId)
             bearerAuth(oboToken)
             contentType(ContentType.Application.Json)
             setBody(query)
         }
-
-        val respons = request.body<SafRespons>()
-        if (respons.errors != null) {
-            throw SafException("Feil mot SAF: ${respons.errors}")
-        }
-        return respons
-    }
 
     private suspend fun restQuery(
         oboToken: String,

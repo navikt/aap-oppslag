@@ -1,5 +1,6 @@
 package oppslag.routes
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import io.ktor.client.HttpClient
@@ -124,6 +125,32 @@ class SafTest {
                 }.body<List<Dokument>>()
 
                 assertEquals(1, res.size)
+            }
+    }
+
+    @Test
+    fun `Henter journalposter med V2`() {
+            testApplication {
+                val config = TestConfig.default()
+                application { api(config) }
+                val client = createClient {
+                    install(ContentNegotiation) {
+                        jackson {
+                            registerModule(JavaTimeModule())
+                            disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+                        }
+                    }
+                }
+
+                val res = client.get("/v2/dokumenter") {
+                    bearerAuth(TokenXGen.generate("12345678910"))
+                    header("Nav-CallId", UUID.randomUUID())
+                    accept(ContentType.Application.Json)
+                }.body<JsonNode>()
+
+                assertEquals(1, res.size())
+                assertEquals("2020-02-02T11:00:00Z", res[0]["sorteringsdato"].textValue())
+                assertEquals("2020-02-02T11:00:00Z", res[0]["opprettet"].textValue())
             }
     }
 

@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory
 private val logger = LoggerFactory.getLogger("SafJournalposterFunctions")
 
 internal fun SafJournalpostV2.toJournalpost(): Journalpost {
-    val sorteringsdato = datoSortering.atZone(ZoneId.of("Europe/Oslo")).withZoneSameInstant(ZoneOffset.UTC)
+    val sorteringsdato = datoSortering.atZone(ZoneId.of("Europe/Oslo")).withZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime()
     val dokumenter = dokumenter.orEmpty().filterNotNull().mapNotNull { it.toDokumentHeader() }
     val hoveddokument = dokumenter.firstOrNull() ?: run {
         logger.warn("Mottok journalpost uten dokumenter som kan vises")

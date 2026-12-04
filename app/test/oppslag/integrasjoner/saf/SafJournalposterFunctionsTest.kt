@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
+import java.time.OffsetDateTime
 
 class SafJournalposterFunctionsTest {
     @Test
@@ -17,7 +17,7 @@ class SafJournalposterFunctionsTest {
         ).forEach { (dato, forventet) ->
             val resultat = journalpost().copy(datoSortering = LocalDateTime.parse(dato)).toJournalpost()
 
-            assertEquals(ZonedDateTime.parse(forventet), resultat.sorteringsdato)
+            assertEquals(OffsetDateTime.parse(forventet), resultat.sorteringsdato)
             assertEquals(resultat.sorteringsdato, resultat.opprettet)
         }
     }

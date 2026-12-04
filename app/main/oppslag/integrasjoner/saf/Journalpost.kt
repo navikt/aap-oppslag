@@ -1,11 +1,11 @@
-@file:UseSerializers(ZonedDateTimeSerializer::class)
+@file:UseSerializers(OffsetDateTimeSerializer::class)
 
 package oppslag.integrasjoner.saf
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
-import oppslag.serializers.ZonedDateTimeSerializer
-import java.time.ZonedDateTime
+import oppslag.serializers.OffsetDateTimeSerializer
+import java.time.OffsetDateTime
 
 @Serializable
 data class Journalpost(
@@ -16,8 +16,8 @@ data class Journalpost(
     val avsender: String?,
     val mottaker: String?,
     val journalposttype: String,
-    val opprettet: ZonedDateTime,
-    val sorteringsdato: ZonedDateTime,
+    val opprettet: OffsetDateTime,
+    val sorteringsdato: OffsetDateTime,
     val dokument: DokumentHeader,
     val vedlegg: List<DokumentHeader>
 )

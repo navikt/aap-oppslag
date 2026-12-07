@@ -1,5 +1,5 @@
 [versions]
-kelvin = "3.0.5"
+kelvin = "3.0.7"
 prometheus = "1.10.0"
 jackson3-security-override = "3.3.0"
 netty = "4.2.21.Final"
